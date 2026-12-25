@@ -6,11 +6,14 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     name: Repository quality gates
-    runs-on: ubicloud-standard-2-ubuntu-2404
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: --max-old-space-size=512
     steps:
@@ -31,7 +34,7 @@ jobs:
       - run: npm test --prefix extensions/e2b
   upstream-toolkit:
     needs: check
-    runs-on: ubicloud-standard-2-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -51,8 +54,8 @@ jobs:
     name: Real app backend isolation
     needs: upstream-toolkit
     if: ${{ always() }}
-    runs-on: ubicloud-standard-2-ubuntu-2404
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: --max-old-space-size=512
     steps:
