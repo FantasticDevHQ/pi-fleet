@@ -13,6 +13,6 @@
     "test:pr-standard": "node --test --test-concurrency=1 scripts/pr-standard.test.mjs scripts/enforce-pr-standard.test.mjs"
   },
   "devDependencies": {
-    "convex": "1.42.1"
+    "convex": "1.52.0"
   }
 }
